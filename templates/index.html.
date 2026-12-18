@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STOCK AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080d18;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    header { padding: 15px 0 30px; }
+    header h1 { color: #42e6a4; margin-bottom: 5px; }
+    .subtitle { color: #91a0b8; }
+    .card {
+      background: #111b2d;
+      border: 1px solid #25344b;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 18px; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border-radius: 9px;
+      border: 1px solid #34445c;
+      font-size: 16px;
+    }
+    input { background: #080d18; color: white; }
+    button {
+      background: #42e6a4;
+      color: #07130f;
+      border: 0;
+      font-weight: bold;
+    }
+    .value { color: #42e6a4; font-size: 25px; font-weight: bold; }
+    .muted { color: #91a0b8; font-size: 13px; }
+    #result { margin-top: 15px; color: #42e6a4; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>STOCK AI</h1>
+    <div class="subtitle">Votre tableau de bord boursier intelligent</div>
+  </header>
+
+  <div class="card">
+    <h2>État de la plateforme</h2>
+    <div class="value" id="status">Connexion...</div>
+    <p class="muted">Mode simulation uniquement</p>
+  </div>
+
+  <div class="card">
+    <h2>Portefeuille virtuel</h2>
+    <label>Symbole de l'action</label>
+    <input id="symbol" placeholder="Ex : AAPL, MSFT, IAM">
+    <label>Quantité virtuelle</label>
+    <input id="quantity" type="number" min="0" value="1">
+    <button onclick="simulate()">Ajouter à la simulation</button>
+    <div id="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Marchés disponibles</h2>
+    <p>🇺🇸 Marché américain</p>
+    <p>🇲🇦 Bourse de Casablanca</p>
+    <p class="muted">Les données de marché en direct ne sont pas encore connectées.</p>
+  </div>
+
+  <div class="card">
+    <h2>À propos</h2>
+    <p>STOCK AI est une plateforme éducative pour découvrir et simuler les marchés financiers.</p>
+    <p class="muted">Aucune transaction réelle n'est effectuée.</p>
+  </div>
+
+  <script>
+    fetch('/api/status')
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('status').textContent = 'En ligne';
+      })
+      .catch(() => {
+        document.getElementById('status').textContent = 'Indisponible';
+      });
+
+    function simulate() {
+      const symbol = document.getElementById('symbol').value || 'DEMO';
+      const quantity = document.getElementById('quantity').value;
+
+      fetch('/api/portfolio', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({symbol, quantity})
+      })
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('result').textContent =
+          data.error || data.quantity + ' unités virtuelles de ' + data.symbol + ' ajoutées.';
+      })
+      .catch(() => {
+        document.getElementById('result').textContent = 'Erreur de connexion.';
+      });
+    }
+  </script>
+</body>
+</html>
