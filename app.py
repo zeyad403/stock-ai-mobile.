@@ -1,7 +1,7 @@
 from flask import Flask, render_template, jsonify, request
 import os
 
-app = Flask(__name__)
+https://publicity-imaginative-bear.abasthan.app
 
 @app.get('/')
 def home():
