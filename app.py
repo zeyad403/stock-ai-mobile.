@@ -5,7 +5,7 @@ app = Flask(__name__, template_folder='templates')
 
 @app.get('/')
 def home():
-    return "<h1>STOCK AI</h1><p>Bienvenue sur ta plateforme !</p>"
+    return render_template("index.html")
 
 @app.get('/api/status')
 def status():
